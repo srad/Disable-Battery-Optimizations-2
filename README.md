@@ -8,6 +8,14 @@
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android">
+  <img src="https://img.shields.io/badge/Flutter-%3E%3D3.10-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter">
+  <img src="https://img.shields.io/badge/Dart-%3E%3D3.0-0175C2?style=flat-square&logo=dart&logoColor=white" alt="Dart">
+  <img src="https://img.shields.io/badge/AGP-9.x-4285F4?style=flat-square&logo=gradle&logoColor=white" alt="AGP 9.x">
+  <img src="https://img.shields.io/badge/compileSdk-36-34A853?style=flat-square&logo=android&logoColor=white" alt="compileSdk 36">
+</p>
+
+<p align="center">
   <em>Stop Android from killing your app in the background.<br>Works with manufacturer-specific battery optimizations on 11+ OEM families.</em>
 </p>
 
