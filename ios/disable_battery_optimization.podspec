@@ -4,12 +4,12 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'disable_battery_optimization_2'
-  s.version          = '2.0.0'
+  s.version          = '2.1.0'
   s.summary          = 'Flutter plugin to check and disable battery optimizations on Android.'
   s.description      = <<-DESC
 Flutter plugin to check and disable battery optimizations. Also shows custom steps to disable the optimizations in devices like mi, xiaomi, samsung, oppo, huawei, oneplus etc
                        DESC
-  s.homepage         = 'https://github.com/AnotherSaman/Disable-Battery-Optimizations-2'
+  s.homepage         = 'https://github.com/srad/Disable-Battery-Optimizations-2'
   s.license          = { :file => '../LICENSE' }
   s.author           = { 'Your Company' => 'email@example.com' }
   s.source           = { :path => '.' }

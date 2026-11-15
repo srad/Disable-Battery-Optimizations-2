@@ -1,3 +1,25 @@
+## 2.1.0
+
+### Fixes
+- **Manufacturer settings are detected again on Android 11+.** The plugin now declares `<queries>` for all supported OEM packages and intent actions. Without them, package visibility hid the OEM settings, no dialog was shown, and auto-start / manufacturer optimization always reported as done.
+- Status values that were cached wrongly on Android 11+ are cleared once on upgrade. A value is now only persisted when the user responds to a dialog.
+- Fixed a crash (`You need to use a Theme.AppCompat theme`) when showing dialogs in apps with the stock Flutter theme. The dialog now uses the framework `AlertDialog`.
+- Dismissing a dialog (back press or outside tap) now continues the `showDisableAllOptimizationsSettings` chain instead of stopping it.
+- Fixed a crash when falling back to the app settings screen (missing `FLAG_ACTIVITY_NEW_TASK`).
+- The method channel is now registered per engine, so status getters also work without an attached activity. Dialog methods return `false` instead of failing when there is no activity.
+- Replaced deprecated `android.preference.PreferenceManager`. Existing stored values are kept.
+
+### Migration notes
+- The plugin no longer adds `android.permission.INTERNET` to your app. If your app needs network access, declare it in your own `AndroidManifest.xml`. Flutter templates only add it in debug/profile builds.
+- The plugin no longer pulls in AppCompat, Material Components, RecyclerView or ConstraintLayout. If your app theme uses `Theme.MaterialComponents` / `Theme.AppCompat`, add `com.google.android.material:material` to your app.
+- On Android 11+, users who already acknowledged the auto-start / manufacturer dialogs may see them once more. This can only happen if your app declared its own package-visibility queries.
+
+### Toolchain
+- Android Gradle Plugin 9.3.1, Gradle 9.5.0, `compileSdk` 36 (`minSdk` stays 21)
+- Added `flutter_lints` and API doc comments
+- Example app: migrated to `package:material_ui`, uses the stock Flutter theme, and takes its SDK versions from the Flutter Gradle plugin
+- Repository links now point to github.com/srad/Disable-Battery-Optimizations-2
+
 ## 2.0.0
 
 - **BREAKING**: Renamed package from `disable_battery_optimization` to `disable_battery_optimization_2`

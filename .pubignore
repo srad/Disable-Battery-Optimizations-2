@@ -25,3 +25,7 @@ example/
 
 # IDE
 *.buildship.*
+
+# AI agent / issue-tracker instructions
+AGENTS.md
+CLAUDE.md

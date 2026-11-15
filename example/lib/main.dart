@@ -1,97 +1,105 @@
-import 'package:flutter/material.dart';
 import 'package:disable_battery_optimization_2/disable_battery_optimization_2.dart';
+import 'package:material_ui/material_ui.dart';
 
-void main() => runApp(MyApp());
+void main() => runApp(const MyApp());
 
-class MyApp extends StatefulWidget {
-  @override
-  _MyAppState createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
-  @override
-  void initState() {
-    super.initState();
-  }
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      home: Scaffold(
-        appBar: AppBar(
-          title: const Text('Disable Battery Optimizations Plugin example app'),
-        ),
-        body: Center(
-          child: Column(
-            children: <Widget>[
-              MaterialButton(
-                  child: Text("Is Auto Start Enabled"),
-                  onPressed: () async {
-                    final isAutoStartEnabled =
-                        await DisableBatteryOptimization.isAutoStartEnabled ?? false;
-                    print(
-                        "Auto start is ${isAutoStartEnabled ? "Enabled" : "Disabled"}");
-                  }),
-              MaterialButton(
-                  child: Text("Is Battery optimization disabled"),
-                  onPressed: () async {
-                    final isBatteryOptimizationDisabled =
-                        await DisableBatteryOptimization
-                            .isBatteryOptimizationDisabled ?? false;
-                    print(
-                        "Battery optimization is ${!isBatteryOptimizationDisabled ? "Enabled" : "Disabled"}");
-                  }),
-              MaterialButton(
-                  child: Text("Is Manufacturer Battery optimization disabled"),
-                  onPressed: () async {
-                    final isManBatteryOptimizationDisabled =
-                        await DisableBatteryOptimization
-                            .isManufacturerBatteryOptimizationDisabled ?? false;
-                    print(
-                        "Manufacturer Battery optimization is ${!isManBatteryOptimizationDisabled ? "Enabled" : "Disabled"}");
-                  }),
-              MaterialButton(
-                  child: Text("Are All Battery optimizations disabled"),
-                  onPressed: () async {
-                    final isAllBatteryOptimizationDisabled =
-                        await DisableBatteryOptimization
-                            .isAllBatteryOptimizationDisabled ?? false;
-                    print(
-                        "All Battery optimizations are disabled ${isAllBatteryOptimizationDisabled ? "True" : "False"}");
-                  }),
-              MaterialButton(
-                  child: Text("Enable Auto Start"),
-                  onPressed: () {
-                    DisableBatteryOptimization.showEnableAutoStartSettings(
-                        "Enable Auto Start",
-                        "Follow the steps and enable the auto start of this app");
-                  }),
-              MaterialButton(
-                  child: Text("Disable Battery Optimizations"),
-                  onPressed: () {
-                    DisableBatteryOptimization
-                        .showDisableBatteryOptimizationSettings();
-                  }),
-              MaterialButton(
-                  child: Text("Disable Manufacturer Battery Optimizations"),
-                  onPressed: () {
-                    DisableBatteryOptimization
-                        .showDisableManufacturerBatteryOptimizationSettings(
-                            "Your device has additional battery optimization",
-                            "Follow the steps and disable the optimizations to allow smooth functioning of this app");
-                  }),
-              MaterialButton(
-                  child: Text("Disable all Optimizations"),
-                  onPressed: () {
-                    DisableBatteryOptimization.showDisableAllOptimizationsSettings(
-                        "Enable Auto Start",
-                        "Follow the steps and enable the auto start of this app",
-                        "Your device has additional battery optimization",
-                        "Follow the steps and disable the optimizations to allow smooth functioning of this app");
-                  })
-            ],
+      theme: ThemeData(colorSchemeSeed: Colors.green),
+      home: const HomePage(),
+    );
+  }
+}
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+
+  static const _autoStartTitle = 'Enable Auto Start';
+  static const _autoStartBody =
+      'Follow the steps and enable the auto start of this app';
+  static const _manBatteryTitle =
+      'Your device has additional battery optimization';
+  static const _manBatteryBody =
+      'Follow the steps and disable the optimizations to allow smooth functioning of this app';
+
+  @override
+  Widget build(BuildContext context) {
+    void show(String message) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    }
+
+    Future<void> check(String label, Future<bool?> query) async {
+      final value = await query;
+      show('$label: ${value ?? 'unknown'}');
+    }
+
+    Widget button(String label, VoidCallback onPressed) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: FilledButton.tonal(onPressed: onPressed, child: Text(label)),
+        );
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Disable Battery Optimizations Plugin example app'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: <Widget>[
+          Text('Status', style: Theme.of(context).textTheme.titleMedium),
+          button(
+            'Is Auto Start Enabled',
+            () => check('Auto start enabled',
+                DisableBatteryOptimization.isAutoStartEnabled),
           ),
-        ),
+          button(
+            'Is Battery optimization disabled',
+            () => check('Battery optimization disabled',
+                DisableBatteryOptimization.isBatteryOptimizationDisabled),
+          ),
+          button(
+            'Is Manufacturer Battery optimization disabled',
+            () => check(
+                'Manufacturer battery optimization disabled',
+                DisableBatteryOptimization
+                    .isManufacturerBatteryOptimizationDisabled),
+          ),
+          button(
+            'Are All Battery optimizations disabled',
+            () => check('All battery optimizations disabled',
+                DisableBatteryOptimization.isAllBatteryOptimizationDisabled),
+          ),
+          const SizedBox(height: 16),
+          Text('Actions', style: Theme.of(context).textTheme.titleMedium),
+          button(
+            'Enable Auto Start',
+            () => DisableBatteryOptimization.showEnableAutoStartSettings(
+                _autoStartTitle, _autoStartBody),
+          ),
+          button(
+            'Disable Battery Optimizations',
+            DisableBatteryOptimization.showDisableBatteryOptimizationSettings,
+          ),
+          button(
+            'Disable Manufacturer Battery Optimizations',
+            () => DisableBatteryOptimization
+                .showDisableManufacturerBatteryOptimizationSettings(
+                    _manBatteryTitle, _manBatteryBody),
+          ),
+          button(
+            'Disable all Optimizations',
+            () => DisableBatteryOptimization.showDisableAllOptimizationsSettings(
+                _autoStartTitle,
+                _autoStartBody,
+                _manBatteryTitle,
+                _manBatteryBody),
+          ),
+        ],
       ),
     );
   }

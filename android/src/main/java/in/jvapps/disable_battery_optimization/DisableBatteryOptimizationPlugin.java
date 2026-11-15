@@ -3,6 +3,7 @@ package in.jvapps.disable_battery_optimization;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -30,10 +31,8 @@ public class DisableBatteryOptimizationPlugin implements FlutterPlugin, Activity
     private Context mContext;
     private Activity mActivity;
 
-    // These are null when not using v2 embedding.
     private MethodChannel channel;
 
-    private static final int REQUEST_DISABLE_BATTERY_OPTIMIZATIONS = 2244;
     private final String TAG = "BO:DisableOptimization";
     private static final String CHANNEL_NAME = "in.jvapps.disable_battery_optimization";
 
@@ -42,23 +41,21 @@ public class DisableBatteryOptimizationPlugin implements FlutterPlugin, Activity
     private String manBatteryTitle;
     private String manBatteryMessage;
 
-    private DisableBatteryOptimizationPlugin(Activity activity, Context context) {
-        if (activity != null)
-            mActivity = activity;
-        if (context != null)
-            mContext = context;
-    }
-
-    /**
-     * Default constructor for DisableBatteryOptimizationPlugin.
-     *
-     * <p>Use this constructor when adding this plugin to an app with v2 embedding.
-     */
-    public DisableBatteryOptimizationPlugin() {
-    }
-
     @Override
     public void onMethodCall(@NonNull MethodCall call, @NonNull Result result) {
+        switch (call.method) {
+            case "showEnableAutoStart":
+            case "showDisableManBatteryOptimization":
+            case "disableAllOptimizations":
+                // These show dialogs and therefore need a foreground activity.
+                if (mActivity == null) {
+                    Log.e(TAG, "Unable to handle " + call.method + ": no activity attached");
+                    result.success(false);
+                    return;
+                }
+                break;
+        }
+
         switch (call.method) {
             case "showEnableAutoStart":
                 try {
@@ -140,21 +137,25 @@ public class DisableBatteryOptimizationPlugin implements FlutterPlugin, Activity
     }
 
     @Override
-    public void onAttachedToEngine(FlutterPluginBinding binding) {
-
-        channel = new MethodChannel(binding.getBinaryMessenger(), CHANNEL_NAME);
+    public void onAttachedToEngine(@NonNull FlutterPluginBinding binding) {
         mContext = binding.getApplicationContext();
+        migrateLegacyPrefs();
+        channel = new MethodChannel(binding.getBinaryMessenger(), CHANNEL_NAME);
+        // Registered per engine (not per activity) so status getters also work without an activity.
+        channel.setMethodCallHandler(this);
     }
 
     @Override
     public void onDetachedFromEngine(@NonNull FlutterPluginBinding binding) {
+        if (channel != null) {
+            channel.setMethodCallHandler(null);
+            channel = null;
+        }
     }
 
     @Override
-    public void onAttachedToActivity(ActivityPluginBinding binding) {
+    public void onAttachedToActivity(@NonNull ActivityPluginBinding binding) {
         mActivity = binding.getActivity();
-        mContext = mActivity.getApplicationContext();
-        channel.setMethodCallHandler(this);
     }
 
     @Override
@@ -163,14 +164,29 @@ public class DisableBatteryOptimizationPlugin implements FlutterPlugin, Activity
     }
 
     @Override
-    public void onReattachedToActivityForConfigChanges(ActivityPluginBinding binding) {
+    public void onReattachedToActivityForConfigChanges(@NonNull ActivityPluginBinding binding) {
         mActivity = binding.getActivity();
     }
 
     @Override
     public void onDetachedFromActivity() {
         mActivity = null;
-        channel.setMethodCallHandler(null);
+    }
+
+    /**
+     * Before 2.1.0 the plugin had no package-visibility queries, so on Android 11+ manufacturer
+     * actions were never detected and "accepted" was cached as true without the user seeing a
+     * dialog. Clear those cached values once so detection runs again.
+     */
+    private void migrateLegacyPrefs() {
+        if (PrefUtils.hasKey(mContext, PrefKeys.PREFS_MIGRATED_2_1)) {
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            PrefUtils.removeFromPrefs(mContext, PrefKeys.IS_MAN_AUTO_START_ACCEPTED);
+            PrefUtils.removeFromPrefs(mContext, PrefKeys.IS_MAN_BATTERY_OPTIMIZATION_ACCEPTED);
+        }
+        PrefUtils.saveToPrefs(mContext, PrefKeys.PREFS_MIGRATED_2_1, true);
     }
 
     private void showAutoStartEnabler(@NonNull final BatteryOptimizationUtil.OnBatteryOptimizationAccepted positiveCallback,
@@ -248,11 +264,10 @@ public class DisableBatteryOptimizationPlugin implements FlutterPlugin, Activity
     public boolean getManBatteryOptimization() {
         if (PrefUtils.hasKey(mContext, PrefKeys.IS_MAN_BATTERY_OPTIMIZATION_ACCEPTED)) {
             return (boolean) PrefUtils.getFromPrefs(mContext, PrefKeys.IS_MAN_BATTERY_OPTIMIZATION_ACCEPTED, false);
-        } else {
-            boolean isManBatteryAvailable = KillerManager.isActionAvailable(mContext, KillerManager.Actions.ACTION_POWERSAVING);
-            PrefUtils.saveToPrefs(mContext, PrefKeys.IS_MAN_BATTERY_OPTIMIZATION_ACCEPTED, !isManBatteryAvailable);
-            return !isManBatteryAvailable;
         }
+        // Not answered yet: report "disabled" only when the device has no such setting.
+        // Deliberately not persisted, so only a real dialog outcome is cached.
+        return !KillerManager.isActionAvailable(mContext, KillerManager.Actions.ACTION_POWERSAVING);
     }
 
     public void setManAutoStart(boolean val) {
@@ -262,10 +277,9 @@ public class DisableBatteryOptimizationPlugin implements FlutterPlugin, Activity
     public boolean getManAutoStart() {
         if (PrefUtils.hasKey(mContext, PrefKeys.IS_MAN_AUTO_START_ACCEPTED)) {
             return (boolean) PrefUtils.getFromPrefs(mContext, PrefKeys.IS_MAN_AUTO_START_ACCEPTED, false);
-        } else {
-            boolean isAutoStartAvailable = KillerManager.isActionAvailable(mContext, KillerManager.Actions.ACTION_AUTOSTART);
-            PrefUtils.saveToPrefs(mContext, PrefKeys.IS_MAN_AUTO_START_ACCEPTED, !isAutoStartAvailable);
-            return !isAutoStartAvailable;
         }
+        // Not answered yet: report "enabled" only when the device has no such setting.
+        // Deliberately not persisted, so only a real dialog outcome is cached.
+        return !KillerManager.isActionAvailable(mContext, KillerManager.Actions.ACTION_AUTOSTART);
     }
 }

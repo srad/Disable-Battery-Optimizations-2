@@ -1,18 +1,16 @@
 package in.jvapps.disable_battery_optimization.ui;
 
+import android.app.AlertDialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.CheckBox;
-import android.widget.CompoundButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
-import androidx.appcompat.app.AlertDialog;
 
 import in.jvapps.disable_battery_optimization.R;
 import in.jvapps.disable_battery_optimization.managers.KillerManager;
@@ -157,7 +155,9 @@ public class DialogKillerManagerBuilder {
 
         int icon = (iconRes != -1) ? iconRes : android.R.drawable.ic_dialog_alert;
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(mContext)
+        // Framework AlertDialog: the AppCompat one crashes unless the host activity uses a
+        // Theme.AppCompat descendant, which stock Flutter apps do not.
+        AlertDialog.Builder builder = new AlertDialog.Builder(mContext, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
                 .setTitle(title)
                 .setIcon(icon)
                 .setView(customView)
@@ -168,6 +168,12 @@ public class DialogKillerManagerBuilder {
                     }
                 })
                 .setNegativeButton(negativeBtnStr, (dialog, which) -> {
+                    if (onNegative != null) {
+                        onNegative.onClick(null);
+                    }
+                })
+                // Back press / outside tap: treat as negative so callers' chains continue.
+                .setOnCancelListener(dialog -> {
                     if (onNegative != null) {
                         onNegative.onClick(null);
                     }

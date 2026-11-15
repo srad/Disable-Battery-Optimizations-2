@@ -21,6 +21,7 @@ public class BatteryOptimizationUtil {
     public static Intent getAppSettingsIntent(Context context) {
         Intent intent = new Intent("android.settings.APPLICATION_DETAILS_SETTINGS");
         intent.setData(Uri.fromParts("package", context.getApplicationContext().getPackageName(), null));
+        intent.addFlags(FLAG_ACTIVITY_NEW_TASK);
         return intent;
     }
 

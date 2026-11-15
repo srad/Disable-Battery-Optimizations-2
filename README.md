@@ -3,16 +3,8 @@
 <p align="center">
   <a href="https://pub.dev/packages/disable_battery_optimization_2"><img src="https://img.shields.io/pub/v/disable_battery_optimization_2.svg?style=for-the-badge&logo=dart&logoColor=white&label=pub.dev" alt="pub package"></a>
   <a href="https://pub.dev/packages/disable_battery_optimization_2/score"><img src="https://img.shields.io/pub/points/disable_battery_optimization_2?style=for-the-badge&logo=dart&logoColor=white&label=points" alt="pub points"></a>
-  <a href="https://pub.dev/packages/disable_battery_optimization_2"><img src="https://img.shields.io/pub/popularity/disable_battery_optimization_2?style=for-the-badge&logo=flutter&logoColor=white" alt="popularity"></a>
+  <a href="https://pub.dev/packages/disable_battery_optimization_2"><img src="https://img.shields.io/pub/dm/disable_battery_optimization_2?style=for-the-badge&logo=flutter&logoColor=white&label=downloads" alt="downloads"></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-blue.svg?style=for-the-badge" alt="License: MIT"></a>
-</p>
-
-<p align="center">
-  <a href="#"><img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android"></a>
-  <a href="#"><img src="https://img.shields.io/badge/Flutter-%3E%3D3.10-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter"></a>
-  <a href="#"><img src="https://img.shields.io/badge/Dart-%3E%3D3.0-0175C2?style=flat-square&logo=dart&logoColor=white" alt="Dart"></a>
-  <a href="#"><img src="https://img.shields.io/badge/AGP-8.x%20%2F%209.x-4285F4?style=flat-square&logo=gradle&logoColor=white" alt="AGP"></a>
-  <a href="#"><img src="https://img.shields.io/badge/compileSdk-35-34A853?style=flat-square&logo=android&logoColor=white" alt="compileSdk 35"></a>
 </p>
 
 <p align="center">
@@ -32,31 +24,14 @@ A Flutter plugin that helps your app survive Android's aggressive battery optimi
 
 ## About this fork
 
-This is a modernized fork of [disable_battery_optimization](https://pub.dev/packages/disable_battery_optimization) by [pvsvamsi](https://github.com/pvsvamsi/Disable-Battery-Optimizations), which hasn't been maintained since 2022 and no longer builds with modern Flutter/AGP.
+This is a maintained fork of [disable_battery_optimization](https://pub.dev/packages/disable_battery_optimization) by [pvsvamsi](https://github.com/pvsvamsi/Disable-Battery-Optimizations), which hasn't been updated since 2022 and no longer builds with current Flutter. Compared with the original, it:
+- builds with current Flutter and Android tooling
+- detects manufacturer settings on Android 11+
+- works with the stock Flutter theme (no AppCompat required)
 
-<details>
-<summary><b>Full list of changes from the original</b></summary>
+See the [CHANGELOG](CHANGELOG.md) for details.
 
-| Area | Before | After |
-|------|--------|-------|
-| Repositories | jcenter (dead) | `mavenCentral()` |
-| Dialog library | Afollestad material-dialogs 0.9.6 (jcenter-only, abandoned) | AndroidX `AlertDialog` |
-| Android Gradle Plugin | 4.1.0 | 8.7.3 (AGP 8.x / 9.x compatible) |
-| Gradle | 7.0.2 | 8.11.1 |
-| compileSdk / targetSdk | 31 | 35 (Android 15) |
-| Java compatibility | 1.8 | 17 |
-| Gradle plugin style | Legacy `apply` | Declarative Plugin DSL |
-| Namespace | In `AndroidManifest.xml` | In `build.gradle` (AGP 7+ requirement) |
-| Deprecated flags | `enableR8`, `enableJetifier` | Removed |
-| Dart SDK | `>=2.18.0` | `>=3.0.0 <4.0.0` |
-| Flutter SDK | `>=1.12.0` | `>=3.10.0` |
-| iOS minimum | 8.0 | 12.0 |
-| AndroidX deps | 2021 versions | Latest stable |
-| Tests | 0 | 9 unit tests |
-
-</details>
-
-> **Migrating from `disable_battery_optimization`?** Just change the dependency name and import path — the Dart API is identical.
+> **Migrating from `disable_battery_optimization`?** Change the dependency name and import path. The Dart API is the same.
 
 ---
 
@@ -64,12 +39,17 @@ This is a modernized fork of [disable_battery_optimization](https://pub.dev/pack
 
 ```yaml
 dependencies:
-  disable_battery_optimization_2: ^2.0.0
+  disable_battery_optimization_2: ^2.1.0
 ```
 
 ```dart
 import 'package:disable_battery_optimization_2/disable_battery_optimization_2.dart';
 ```
+
+### Return values
+
+- The `show*` methods return `true` once the dialog or settings screen has been **shown**, not when the user has changed the setting. They return `false` if it could not be shown, e.g. when no activity is attached.
+- Auto-start and manufacturer status cannot be read from the OEM settings. They report `true` when the device has no such setting, or after the user tapped "Ok" in the plugin's dialog.
 
 ---
 

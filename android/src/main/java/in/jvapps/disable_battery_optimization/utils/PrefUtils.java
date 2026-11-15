@@ -2,13 +2,20 @@ package in.jvapps.disable_battery_optimization.utils;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.preference.PreferenceManager;
 import android.util.Log;
 
 import java.lang.ref.WeakReference;
 import java.util.Objects;
 
 public class PrefUtils {
+
+    /**
+     * Same file as the deprecated {@code PreferenceManager.getDefaultSharedPreferences},
+     * so values stored by earlier versions are preserved.
+     */
+    private static SharedPreferences getPrefs(Context context) {
+        return context.getSharedPreferences(context.getPackageName() + "_preferences", Context.MODE_PRIVATE);
+    }
 
     /**
      * Called to save supplied value in shared preferences against given key.
@@ -20,8 +27,7 @@ public class PrefUtils {
     public static void saveToPrefs(Context context, String key, Object value) {
         WeakReference<Context> contextWeakReference = new WeakReference<>(context);
         if (contextWeakReference.get() != null) {
-            SharedPreferences prefs =
-                    PreferenceManager.getDefaultSharedPreferences(contextWeakReference.get());
+            SharedPreferences prefs = getPrefs(contextWeakReference.get());
             final SharedPreferences.Editor editor = prefs.edit();
             if (value instanceof Integer) {
                 editor.putInt(key, (Integer) value);
@@ -52,8 +58,7 @@ public class PrefUtils {
     public static Object getFromPrefs(Context context, String key, Object defaultValue) {
         WeakReference<Context> contextWeakReference = new WeakReference<>(context);
         if (contextWeakReference.get() != null) {
-            SharedPreferences sharedPrefs =
-                    PreferenceManager.getDefaultSharedPreferences(contextWeakReference.get());
+            SharedPreferences sharedPrefs = getPrefs(contextWeakReference.get());
             try {
                 if (defaultValue instanceof String) {
                     return sharedPrefs.getString(key, defaultValue.toString());
@@ -83,8 +88,7 @@ public class PrefUtils {
     public static void removeFromPrefs(Context context, String key) {
         WeakReference<Context> contextWeakReference = new WeakReference<>(context);
         if (contextWeakReference.get() != null) {
-            SharedPreferences prefs =
-                    PreferenceManager.getDefaultSharedPreferences(contextWeakReference.get());
+            SharedPreferences prefs = getPrefs(contextWeakReference.get());
             final SharedPreferences.Editor editor = prefs.edit();
             editor.remove(key);
             editor.apply();
@@ -95,8 +99,7 @@ public class PrefUtils {
     public static boolean hasKey(Context context, String key) {
         WeakReference<Context> contextWeakReference = new WeakReference<>(context);
         if (contextWeakReference.get() != null) {
-            SharedPreferences prefs =
-                    PreferenceManager.getDefaultSharedPreferences(contextWeakReference.get());
+            SharedPreferences prefs = getPrefs(contextWeakReference.get());
             return prefs.contains(key);
         }
         return false;
