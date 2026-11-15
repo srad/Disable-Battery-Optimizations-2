@@ -77,3 +77,10 @@ android/.idea/
 pubspec.lock
 example/.flutter-plugins-dependencies
 android/localLib/flutter.jar
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*

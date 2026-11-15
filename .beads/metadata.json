@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "Disable_Battery_Optimizations_2",
+  "project_id": "10078fc4-efd2-4696-a7cb-b10d4b7ba29f"
+}
